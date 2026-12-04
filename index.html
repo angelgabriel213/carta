@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Una carta de amor interactiva, hecha con amor. 💛">
+  <meta name="theme-color" content="#FFF6DC">
+  <title>Para ti 💛 — Nuestra historia</title>
+
+  <!-- Favicon: corazón en amarillo -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💛</text></svg>">
+
+  <!-- Tipografías: elegante + manuscrita -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Dancing+Script:wght@500;600;700&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       PARTICULAS DE FONDO (flores, corazones, estrellas)
+       ============================================================ -->
+  <canvas id="particulas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       BARRA DE PROGRESO DE LECTURA
+       ============================================================ -->
+  <div class="progreso" id="progreso" aria-hidden="true">
+    <div class="progreso__relleno" id="progreso-relleno"></div>
+  </div>
+
+  <!-- ============================================================
+       MÚSICA DE FONDO (se activa al abrir el sobre)
+       ============================================================ -->
+  <audio id="musica" loop preload="none" src="assets/audio/milo-j-mai.mp3"></audio>
+  <button type="button" class="btn-musica" id="btn-musica"
+          aria-pressed="false" aria-label="Activar o silenciar la música de fondo" hidden>
+    <span class="btn-musica__icono" aria-hidden="true">🎵</span>
+    <span class="btn-musica__ecualizador" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+
+  <!-- ============================================================
+       2. PANTALLA DE BIENVENIDA + SOBRE ANIMADO
+       ============================================================ -->
+  <section id="bienvenida" class="bienvenida" aria-label="Bienvenida">
+    <div class="bienvenida__contenido">
+      <p class="bienvenida__destello" aria-hidden="true">✨</p>
+      <h1 class="bienvenida__titulo">
+        Hay algo que quiero regalarte<span class="puntos">...</span>
+      </h1>
+      <p class="bienvenida__subtitulo">
+        No es algo que puedas guardar en una caja, pero sí en tu corazón. 💛
+      </p>
+
+      <!-- Sobre de carta animado -->
+      <div class="sobre" id="sobre" aria-hidden="true">
+        <div class="sobre__carta">
+          <span class="sobre__corazon">💛</span>
+        </div>
+        <div class="sobre__cuerpo"></div>
+        <div class="sobre__solapa"></div>
+        <div class="sobre__lacre">💌</div>
+      </div>
+
+      <button type="button" class="boton boton--brillo" id="btn-abrir">
+        <span class="boton__icono" aria-hidden="true">💌</span>
+        Abrir mi sorpresa
+      </button>
+
+      <p class="bienvenida__pista" aria-hidden="true">toca el sobre si lo prefieres</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       EXPERIENCIA PRINCIPAL (oculta hasta abrir el sobre)
+       ============================================================ -->
+  <main id="experiencia" class="experiencia" hidden>
+
+    <!-- ---------- 3. LA CARTA DE AMOR ---------- -->
+    <section id="carta" class="seccion seccion--carta" aria-labelledby="carta-titulo">
+      <div class="papel" id="papel">
+        <span class="papel__flor papel__flor--tl" aria-hidden="true">🌸</span>
+        <span class="papel__flor papel__flor--tr" aria-hidden="true">🌼</span>
+        <span class="papel__flor papel__flor--bl" aria-hidden="true">🌷</span>
+        <span class="papel__flor papel__flor--br" aria-hidden="true">💛</span>
+
+        <header class="papel__cabecera">
+          <p class="papel__sobretitulo">Una carta para ti</p>
+          <h2 id="carta-titulo" class="papel__titulo">Carta de amor</h2>
+          <div class="papel__linea" aria-hidden="true"></div>
+        </header>
+
+        <!-- Saludo + párrafos que se escriben solos -->
+        <div id="carta-texto" class="papel__texto" aria-live="polite">
+          <p class="papel__saludo" id="carta-saludo"></p>
+          <div id="carta-parrafos"></div>
+          <p class="papel__despedida" id="carta-despedida" hidden></p>
+          <span class="cursor-escribir" id="cursor-escribir" aria-hidden="true"></span>
+        </div>
+
+        <footer class="papel__pie">
+          <button type="button" class="boton boton--suave" id="btn-seguir-carta">
+            Continuar descubriendo 💛
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ---------- 4. SU COLOR FAVORITO ---------- -->
+    <section id="color" class="seccion seccion--color" aria-labelledby="color-titulo" hidden>
+      <div class="tarjeta-central">
+        <p class="seccion__ojo">Antes de continuar, quiero saber algo...</p>
+        <h2 id="color-titulo" class="seccion__titulo">
+          ¿Cuál es tu color favorito?
+        </h2>
+        <p class="seccion__subtitulo">Elige el que más te haga sonreír 🎨</p>
+
+        <div class="colores" id="colores" role="radiogroup" aria-label="Elige tu color favorito">
+          <!-- Opciones generadas desde JS para mantener el HTML limpio -->
+        </div>
+
+        <!-- Color personalizado -->
+        <form class="color-propio" id="form-color-propio">
+          <label for="input-color-propio" class="color-propio__label">
+            ¿Ninguno? Escribe el tuyo ✍️
+          </label>
+          <div class="color-propio__fila">
+            <input type="text" id="input-color-propio" class="color-propio__input"
+                   placeholder="ej: coral, turquesa, dorado..." autocomplete="off" maxlength="20">
+            <button type="submit" class="boton boton--mini">Usarlo</button>
+          </div>
+        </form>
+
+        <!-- Confirmación -->
+        <div class="color-confirmacion" id="color-confirmacion" hidden>
+          <span class="color-confirmacion__estrella" aria-hidden="true">✨</span>
+          <p class="color-confirmacion__mensaje" id="color-confirmacion-mensaje">
+            Ahora conozco un poquito más de ti. 💛
+          </p>
+          <button type="button" class="boton boton--suave" id="btn-seguir-color">
+            Continuar 🌼
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 5. NUESTRA HISTORIA: LOS LUGARES ---------- -->
+    <section id="mapa" class="seccion seccion--mapa" aria-labelledby="mapa-titulo" hidden>
+      <header class="seccion__cabecera">
+        <p class="seccion__ojo">Nuestra historia</p>
+        <h2 id="mapa-titulo" class="seccion__titulo">Los lugares de nosotros 📍</h2>
+        <p class="seccion__subtitulo">
+          Cada punto de este mapa guarda un momento que nos hizo ser quienes somos.
+        </p>
+      </header>
+
+      <div class="mapa-contenedor">
+        <div id="map" role="application" aria-label="Mapa interactivo con los lugares de nuestra historia"></div>
+
+        <!-- Tarjetas de los dos lugares -->
+        <div class="lugares" id="lugares">
+          <article class="lugar" id="lugar-1">
+            <span class="lugar__numero lugar__numero--uno" aria-hidden="true">1</span>
+            <p class="lugar__etiqueta">Donde nos conocimos</p>
+            <h3 class="lugar__nombre" data-lugar="1-nombre"></h3>
+            <p class="lugar__fecha" data-lugar="1-fecha"></p>
+            <div class="lugar__foto" data-lugar="1-foto" hidden></div>
+            <p class="lugar__descripcion" data-lugar="1-descripcion"></p>
+            <p class="lugar__recuerdo" data-lugar="1-recuerdo"></p>
+          </article>
+
+          <div class="lugares__conexion" aria-hidden="true">
+            <span class="lugares__corazon">💛</span>
+          </div>
+
+          <article class="lugar" id="lugar-2">
+            <span class="lugar__numero lugar__numero--dos" aria-hidden="true">2</span>
+            <p class="lugar__etiqueta">Donde volvimos a estar juntos</p>
+            <h3 class="lugar__nombre" data-lugar="2-nombre"></h3>
+            <p class="lugar__fecha" data-lugar="2-fecha"></p>
+            <div class="lugar__foto" data-lugar="2-foto" hidden></div>
+            <p class="lugar__descripcion" data-lugar="2-descripcion"></p>
+            <p class="lugar__recuerdo" data-lugar="2-recuerdo"></p>
+          </article>
+        </div>
+      </div>
+
+      <div class="seccion__avanzar">
+        <button type="button" class="boton boton--suave" id="btn-seguir-mapa">
+          Nuestra línea del tiempo 💛
+        </button>
+      </div>
+    </section>
+
+    <!-- ---------- 6. NUESTRA LÍNEA DEL TIEMPO ---------- -->
+    <section id="tiempo" class="seccion seccion--tiempo" aria-labelledby="tiempo-titulo" hidden>
+      <header class="seccion__cabecera">
+        <p class="seccion__ojo">Nuestra línea del tiempo</p>
+        <h2 id="tiempo-titulo" class="seccion__titulo">
+          Cada momento contigo tiene una historia ❤️
+        </h2>
+      </header>
+
+      <ol class="linea" id="linea-tiempo">
+        <!-- Eventos generados desde CONFIG.lineaTiempo -->
+      </ol>
+
+      <div class="seccion__avanzar">
+        <button type="button" class="boton boton--suave" id="btn-seguir-tiempo">
+          Tengo algo preguntarte 🌷
+        </button>
+      </div>
+    </section>
+
+    <!-- ---------- 7. OPCIONES ROMÁNTICAS INTERACTIVAS ---------- -->
+    <section id="momentos" class="seccion seccion--momentos" aria-labelledby="momentos-titulo" hidden>
+
+      <!-- Opción 1 -->
+      <div class="tarjeta-central tarjeta-central--bloque" id="bloque-1">
+        <span class="bloque__icono" aria-hidden="true">🕊️</span>
+        <h2 class="seccion__titulo" id="momentos-titulo" data-preg="1-titulo"></h2>
+        <p class="seccion__subtitulo" data-preg="1-pista"></p>
+
+        <form id="form-respuesta-1" class="formulario">
+          <label class="sr-only" for="respuesta-1">Tu respuesta</label>
+          <textarea id="respuesta-1" class="formulario__area" rows="3"
+                    placeholder="Escribe aquí tu recuerdo..." maxlength="600"></textarea>
+          <button type="submit" class="boton boton--suave">Guardar mi recuerdo 💌</button>
+        </form>
+        <p class="formulario__gracias" id="gracias-1" hidden>
+          Lo guardaré siempre. Gracias por contármelo. 💛
+        </p>
+
+        <div class="bloque__avanzar">
+          <button type="button" class="boton boton--suave" id="btn-seguir-1">Siguiente pregunta ✨</button>
+        </div>
+      </div>
+
+      <!-- Opción 2 -->
+      <div class="tarjeta-central tarjeta-central--bloque" id="bloque-2" hidden>
+        <span class="bloque__icono" aria-hidden="true">💞</span>
+        <h2 class="seccion__titulo" data-preg="2-titulo"></h2>
+        <p class="seccion__subtitulo">Toca la que más resuene contigo</p>
+
+        <div class="opciones" id="opciones-2" role="radiogroup" aria-label="Elige lo que más te gusta de nosotros"></div>
+        <p class="formulario__gracias" id="gracias-2" hidden></p>
+
+        <div class="bloque__avanzar">
+          <button type="button" class="boton boton--suave" id="btn-seguir-2">Siguiente pregunta ✨</button>
+        </div>
+      </div>
+
+      <!-- Opción 3 -->
+      <div class="tarjeta-central tarjeta-central--bloque" id="bloque-3" hidden>
+        <span class="bloque__icono" aria-hidden="true">✉️</span>
+        <h2 class="seccion__titulo" data-preg="3-titulo"></h2>
+        <p class="seccion__subtitulo" data-preg="3-pista"></p>
+
+        <form id="form-respuesta-3" class="formulario">
+          <label class="sr-only" for="respuesta-3">Tu mensaje para mí</label>
+          <textarea id="respuesta-3" class="formulario__area" rows="4"
+                    placeholder="Aquí puede haber todo lo que sientes..." maxlength="800"></textarea>
+          <button type="submit" class="boton boton--suave">Enviar mi mensaje 💌</button>
+        </form>
+        <p class="formulario__gracias" id="gracias-3" hidden>
+          Recibido con el corazón. Ya es mío. 💛
+        </p>
+
+        <div class="bloque__avanzar">
+          <button type="button" class="boton boton--suave" id="btn-seguir-3">Última pregunta 🌼</button>
+        </div>
+      </div>
+
+      <!-- Opción 4 -->
+      <div class="tarjeta-central tarjeta-central--bloque" id="bloque-4" hidden>
+        <span class="bloque__icono" aria-hidden="true">📖</span>
+        <h2 class="seccion__titulo" data-preg="4-titulo"></h2>
+        <p class="seccion__subtitulo">Elige con el corazón</p>
+
+        <div class="opciones opciones--texto" id="opciones-4" role="radiogroup"
+             aria-label="Respuestas para seguir escribiendo la historia"></div>
+
+        <!-- Panel "Tengo algo que decirte" -->
+        <form id="form-algo-que-decir" class="formulario" hidden>
+          <label class="sr-only" for="algo-que-decir">Dime...</label>
+          <textarea id="algo-que-decir" class="formulario__area" rows="3"
+                    placeholder="Dime, te leo... 💛" maxlength="600"></textarea>
+          <button type="submit" class="boton boton--suave">Decírmelo 🌟</button>
+        </form>
+        <p class="formulario__gracias" id="gracias-4" hidden></p>
+
+        <div class="bloque__avanzar">
+          <button type="button" class="boton boton--dorado" id="btn-seguir-4" hidden>
+            Hay una última sorpresa para ti...
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 8. SORPRESA FINAL ---------- -->
+    <section id="final" class="seccion seccion--final" aria-labelledby="final-titulo" hidden>
+      <div class="final__flores" aria-hidden="true">
+        <span>🌸</span><span>🌼</span><span>🌷</span><span>💛</span><span>🌸</span>
+        <span>🌼</span><span>🌷</span><span>✨</span>
+      </div>
+
+      <div class="final__corazones" id="final-corazones" aria-hidden="true"></div>
+
+      <div class="final__carta">
+        <p class="seccion__ojo">Para cerrar con broche de oro</p>
+        <h2 id="final-titulo" class="final__titulo" data-final="titulo"></h2>
+
+        <!-- Carta final editable por ella -->
+        <div class="final__texto editable" id="final-texto" contenteditable="true" role="textbox"
+             aria-multiline="true" aria-label="Carta final, puedes editarla"
+             data-placeholder="Toca este texto para editarlo con tus palabras..."></div>
+        <p class="final__nota" id="final-nota" hidden>✨ Guardado en este dispositivo</p>
+
+        <blockquote class="final__frase" data-final="frase"></blockquote>
+
+        <!-- 📅 Próxima cita con cuenta atrás -->
+        <div class="cita" id="cita">
+          <span class="cita__icono" aria-hidden="true">📅</span>
+          <p class="cita__ojo">Y nos queda una cita pendiente...</p>
+          <h3 class="cita__titulo" data-cita="titulo"></h3>
+          <p class="cita__fecha" data-cita="fechaTexto"></p>
+          <p class="cita__texto" data-cita="texto"></p>
+
+          <!-- Cuenta atrás -->
+          <div class="cita__cuenta" id="cita-cuenta" role="timer"
+               aria-label="Cuenta atrás para nuestra cita" hidden>
+            <div class="cita__caja"><b id="cita-dias">--</b><small>días</small></div>
+            <div class="cita__caja"><b id="cita-horas">--</b><small>horas</small></div>
+            <div class="cita__caja"><b id="cita-min">--</b><small>min</small></div>
+            <div class="cita__caja"><b id="cita-seg">--</b><small>seg</small></div>
+          </div>
+
+          <!-- Cuando la fecha ya pasó -->
+          <p class="cita__pasada" id="cita-pasada" hidden></p>
+
+          <button type="button" class="boton boton--brillo" id="btn-aceptar-cita">
+            <span class="boton__icono" aria-hidden="true">🥐</span>
+            <span data-cita="boton"></span>
+          </button>
+          <p class="cita__gracias" id="cita-gracias" hidden></p>
+        </div>
+
+        <button type="button" class="boton boton--brillo" id="btn-volver">
+          <span class="boton__icono" aria-hidden="true">💛</span>
+          Volver a leer nuestra historia
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       DESPEDIDA: mensaje final con mucho amor
+       ============================================================ -->
+  <div class="despedida" id="despedida" role="dialog" aria-modal="true"
+       aria-labelledby="despedida-titulo" hidden>
+    <div class="despedida__corazones" id="despedida-corazones" aria-hidden="true"></div>
+    <div class="despedida__papel">
+      <span class="despedida__sello" aria-hidden="true">💌</span>
+      <h2 class="despedida__titulo" id="despedida-titulo" data-desp="titulo"></h2>
+      <div class="despedida__linea" aria-hidden="true"></div>
+      <p class="despedida__texto" data-desp="texto"></p>
+      <p class="despedida__firma" id="despedida-firma"></p>
+      <button type="button" class="boton boton--brillo" id="btn-cerrar-despedida">
+        <span class="boton__icono" aria-hidden="true">💛</span>
+        <span data-desp="boton"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       GUARDADO LOCAL + LIBRERÍAS
+       ============================================================ -->
+  <script src="js/config.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/map.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
